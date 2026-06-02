@@ -5,6 +5,7 @@ import '../../../controller/profile_controller.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/update_button.dart';
 import '../widgets/profile_menu_item.dart';
+import '../widgets/profile_resume_item.dart';
 import '../../about/widgets/about_me_card.dart';
 import '../../about/widgets/skill_card.dart';
 import '../../about/widgets/about_me_dialog.dart';
@@ -171,6 +172,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       title: 'Appreciation',
                       iconUrl: 'assets/icons/Appreciation_Icon.svg',
                       onTap: c.toggleAppreciation,
+                    ),
+
+                    ProfileResumeItem(
+                      resume: c.resume,
+                      onAdd: c.uploadResume,
+                      onDelete: c.deleteResume,
                     ),
 
                     const SizedBox(height: 8),

@@ -69,3 +69,35 @@ class AppreciationModel {
   factory AppreciationModel.fromMap(Map<String, dynamic> map) =>
       AppreciationModel(id: map['id'], content: map['content']);
 }
+
+class ResumeModel {
+  final int? id;
+  final String fileName;
+  final String filePath;
+  final int fileSize;
+  final String uploadedAt;
+
+  ResumeModel({
+    this.id,
+    required this.fileName,
+    required this.filePath,
+    required this.fileSize,
+    required this.uploadedAt,
+  });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'file_name': fileName,
+        'file_path': filePath,
+        'file_size': fileSize,
+        'uploaded_at': uploadedAt,
+      };
+
+  factory ResumeModel.fromMap(Map<String, dynamic> map) => ResumeModel(
+        id: map['id'] as int?,
+        fileName: map['file_name'] as String,
+        filePath: map['file_path'] as String,
+        fileSize: map['file_size'] as int,
+        uploadedAt: map['uploaded_at'] as String,
+      );
+}

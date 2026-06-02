@@ -17,7 +17,12 @@ class DatabaseService {
 
   Future<Database> _initDB() async {
     final path = join(await getDatabasesPath(), 'profile.db');
-    return openDatabase(path, version: 1, onCreate: _createDB);
+    return openDatabase(
+      path,
+      version: 2,
+      onCreate: _createDB,
+      onUpgrade: _upgradeDB,
+    );
   }
 
   Future _createDB(Database db, int version) async {
@@ -27,6 +32,25 @@ class DatabaseService {
     await db.execute('CREATE TABLE work_experience (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT)');
     await db.execute('CREATE TABLE education (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT)');
     await db.execute('CREATE TABLE appreciation (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT)');
+    await _createResumeTable(db);
+  }
+
+  Future _upgradeDB(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await _createResumeTable(db);
+    }
+  }
+
+  Future _createResumeTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS resumes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        file_name TEXT NOT NULL,
+        file_path TEXT NOT NULL,
+        file_size INTEGER NOT NULL,
+        uploaded_at TEXT NOT NULL
+      )
+    ''');
   }
 
   // ---- ABOUT ----
@@ -133,5 +157,24 @@ class DatabaseService {
     } else {
       await db.update('appreciation', {'content': content}, where: 'id = ?', whereArgs: [existing.id]);
     }
+  }
+
+  // ---- RESUME ----
+  Future<ResumeModel?> getResume() async {
+    final db = await database;
+    final result = await db.query('resumes', orderBy: 'id DESC', limit: 1);
+    if (result.isEmpty) return null;
+    return ResumeModel.fromMap(result.first);
+  }
+
+  Future saveResume(ResumeModel resume) async {
+    final db = await database;
+    await db.delete('resumes');
+    await db.insert('resumes', resume.toMap());
+  }
+
+  Future deleteResume() async {
+    final db = await database;
+    await db.delete('resumes');
   }
 }

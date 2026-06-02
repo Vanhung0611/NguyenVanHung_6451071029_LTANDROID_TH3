@@ -1,6 +1,12 @@
 // lib/controller/profile_controller.dart
 
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../data/models/profile_model.dart';
 import '../data/repository/profile_repository.dart';
 
 class ProfileController extends ChangeNotifier {
@@ -10,6 +16,7 @@ class ProfileController extends ChangeNotifier {
   String workExp = '';
   String education = '';
   String appreciation = '';
+  ResumeModel? resume;
   List<String> skills = [];
   List<String> languages = [];
 
@@ -26,6 +33,7 @@ class ProfileController extends ChangeNotifier {
       workExp      = await _repo.getWorkExperience();
       education    = await _repo.getEducation();
       appreciation = await _repo.getAppreciation();
+      resume       = await _repo.getResume();
       skills       = await _repo.getSkills();
       languages    = await _repo.getLanguages();
 
@@ -86,5 +94,56 @@ class ProfileController extends ChangeNotifier {
   Future<void> saveLanguages(List<String> newLanguages) async {
     await _repo.saveLanguages(newLanguages);
     await loadAll();
+  }
+
+  Future<void> uploadResume() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+      withData: false,
+    );
+    if (result == null || result.files.single.path == null) return;
+
+    final selectedFile = File(result.files.single.path!);
+    final appDir = await getApplicationDocumentsDirectory();
+    final resumeDir = Directory(p.join(appDir.path, 'resumes'));
+    if (!await resumeDir.exists()) {
+      await resumeDir.create(recursive: true);
+    }
+
+    final safeName = p.basename(result.files.single.name);
+    final storedName = '${DateTime.now().millisecondsSinceEpoch}_$safeName';
+    final storedPath = p.join(resumeDir.path, storedName);
+    final storedFile = await selectedFile.copy(storedPath);
+
+    if (resume != null) {
+      final oldFile = File(resume!.filePath);
+      if (await oldFile.exists()) {
+        await oldFile.delete();
+      }
+    }
+
+    await _repo.saveResume(
+      ResumeModel(
+        fileName: safeName,
+        filePath: storedFile.path,
+        fileSize: await storedFile.length(),
+        uploadedAt: DateTime.now().toIso8601String(),
+      ),
+    );
+    await loadAll();
+  }
+
+  Future<void> deleteResume() async {
+    if (resume != null) {
+      final file = File(resume!.filePath);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    }
+
+    await _repo.deleteResume();
+    resume = null;
+    notifyListeners();
   }
 }

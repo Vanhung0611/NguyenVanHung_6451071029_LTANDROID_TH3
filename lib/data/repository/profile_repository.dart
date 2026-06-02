@@ -69,4 +69,17 @@ class ProfileRepository {
     for (final l in old) await _db.deleteLanguage(l.id!);
     for (final name in languages) await _db.addLanguage(name);
   }
+
+  // ---- RESUME ----
+  Future<ResumeModel?> getResume() async {
+    return _db.getResume();
+  }
+
+  Future<void> saveResume(ResumeModel resume) async {
+    await _db.saveResume(resume);
+  }
+
+  Future<void> deleteResume() async {
+    await _db.deleteResume();
+  }
 }
